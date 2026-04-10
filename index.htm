@@ -14,9 +14,11 @@
             height: 100dvh;
             width: 100vw;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
         .letter-display {
-            font-size: clamp(3rem, 15vh, 10rem);
+            font-size: clamp(2.5rem, 12vh, 8rem);
             font-weight: bold;
             text-transform: uppercase;
             line-height: 1.2;
@@ -34,7 +36,7 @@
             transition: all 0.1s;
             user-select: none;
             touch-action: manipulation;
-            height: clamp(40px, 7vh, 55px);
+            height: clamp(35px, 6vh, 50px);
         }
         .key-btn:active {
             transform: scale(0.95);
@@ -45,40 +47,41 @@
             color: white;
             border-color: #2563eb;
         }
-        /* Garantir que o conteúdo central não seja cortado pelo teclado */
-        .content-safe-area {
-            padding-bottom: 280px; /* Espaço aproximado para o teclado e botão enviar */
+        /* Área de scroll para evitar que o teclado esconda conteúdo */
+        .scrollable-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 20px; /* Espaço extra interno */
         }
-        @media (max-height: 600px) {
-            .letter-display { font-size: 2.5rem; }
-            .content-safe-area { padding-bottom: 220px; }
+        /* Ajuste do container do teclado para não ser fixo em cima do conteúdo se houver espaço */
+        footer {
+            flex-shrink: 0;
         }
     </style>
 </head>
-<body class="flex flex-col font-sans">
+<body class="font-sans">
 
     <!-- Botão Voltar (Sobreposto) -->
-    <button id="back-btn" class="hidden fixed top-6 left-6 text-slate-600 hover:text-slate-900 transition-colors z-50 p-3 bg-white/80 backdrop-blur-sm rounded-none shadow-xl border border-slate-200">
+    <button id="back-btn" class="hidden fixed top-4 left-4 text-slate-600 hover:text-slate-900 transition-colors z-50 p-3 bg-white/90 backdrop-blur-sm rounded-none shadow-xl border border-slate-200">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
     </button>
 
-    <!-- Área de Conteúdo Central (Full Screen Background) -->
-    <main class="fixed inset-0 w-full h-full z-10 overflow-hidden">
-        
-        <!-- Cartão de Letras Ocupando Tudo -->
-        <div id="game-card" class="bg-white flex flex-col items-center justify-center h-full w-full p-6 text-center transition-all content-safe-area">
+    <!-- Área de Conteúdo (Agora com Scroll interno se necessário) -->
+    <main class="bg-white flex-1 flex flex-col w-full h-full overflow-hidden z-10">
+        <div class="scrollable-content flex flex-col items-center justify-center p-6 text-center min-h-full">
             
             <!-- Título inicial -->
-            <div id="header-section" class="mb-8">
+            <div id="header-section" class="mb-6 shrink-0">
                 <h1 class="text-2xl sm:text-4xl font-bold text-slate-800">Alfabeto em Inglês</h1>
                 <p class="text-xs sm:text-sm text-blue-600 font-bold tracking-widest uppercase mt-2">English Training</p>
             </div>
             
             <!-- Estado Inicial -->
-            <div id="start-screen" class="w-full max-w-md">
-                <div class="mb-8">
+            <div id="start-screen" class="w-full max-w-md shrink-0">
+                <div class="mb-6">
                     <p class="text-slate-600 mb-3 text-sm font-semibold uppercase tracking-tight">Voz do Narrador:</p>
                     <div class="flex gap-2 justify-center">
                         <button id="voice-female" class="gender-btn active flex-1 py-3 border border-slate-300 rounded-none text-sm font-bold transition-all">FEMININA</button>
@@ -86,7 +89,7 @@
                     </div>
                 </div>
 
-                <div class="mb-8">
+                <div class="mb-6">
                     <p class="text-slate-600 mb-3 text-sm font-semibold uppercase tracking-tight">Combo de Letras:</p>
                     <div class="flex items-center justify-center gap-6">
                         <button id="dec-qty" class="w-12 h-12 border border-slate-300 flex items-center justify-center text-2xl font-bold text-slate-600">-</button>
@@ -102,26 +105,26 @@
             </div>
 
             <!-- Estado de Jogo -->
-            <div id="game-screen" class="hidden w-full flex flex-col items-center justify-center">
-                <div class="mb-8 w-full max-w-2xl">
-                    <div class="w-full bg-slate-100 rounded-none h-3">
-                        <div id="timer-progress" class="bg-blue-600 h-3 rounded-none timer-bar" style="width: 100%"></div>
+            <div id="game-screen" class="hidden w-full flex flex-col items-center justify-center shrink-0">
+                <div class="mb-6 w-full max-w-2xl">
+                    <div class="w-full bg-slate-100 rounded-none h-2">
+                        <div id="timer-progress" class="bg-blue-600 h-2 rounded-none timer-bar" style="width: 100%"></div>
                     </div>
                 </div>
                 
-                <div id="feedback-icon" class="text-6xl mb-4 h-16 flex items-center justify-center"></div>
+                <div id="feedback-icon" class="text-5xl mb-2 h-12 flex items-center justify-center"></div>
                 
                 <!-- Display da Sequência Principal -->
-                <div id="letter-reveal" class="letter-display text-slate-800 flex items-center justify-center min-h-[120px] break-all px-4">?</div>
+                <div id="letter-reveal" class="letter-display text-slate-800 flex items-center justify-center min-h-[100px] break-all px-4">?</div>
                 
                 <!-- Seção de Correção -->
-                <div id="correction-area" class="hidden mt-8 pt-6 border-t border-slate-100 w-full max-w-md">
-                    <p class="text-xs text-slate-400 uppercase tracking-widest mb-2">Sua Resposta:</p>
-                    <div id="user-attempt-display" class="text-2xl sm:text-3xl font-bold tracking-widest"></div>
+                <div id="correction-area" class="hidden mt-4 pt-4 border-t border-slate-100 w-full max-w-md">
+                    <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Sua Resposta:</p>
+                    <div id="user-attempt-display" class="text-xl sm:text-2xl font-bold tracking-widest"></div>
                 </div>
                 
                 <!-- Botão Próximo -->
-                <div id="next-action-container" class="hidden mt-10 w-full max-w-md px-4">
+                <div id="next-action-container" class="hidden mt-6 w-full max-w-md px-4 pb-4">
                     <button id="next-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-10 rounded-none shadow-xl transition-all active:scale-95 w-full uppercase tracking-widest text-lg">
                         Próximo Desafio
                     </button>
@@ -130,13 +133,13 @@
         </div>
     </main>
 
-    <!-- Barra Inferior Sobreposta (Botão Enviar + Teclado) -->
-    <footer id="keyboard-container" class="hidden fixed bottom-0 left-0 w-full bg-slate-200/95 backdrop-blur-md pb-safe shadow-[0_-10px_30px_rgba(0,0,0,0.4)] z-40 border-t border-slate-300">
+    <!-- Barra Inferior (Teclado) - Agora fixa na base da coluna Flex -->
+    <footer id="keyboard-container" class="hidden w-full bg-slate-200 shadow-[0_-10px_30px_rgba(0,0,0,0.1)] z-40 border-t border-slate-300">
         <!-- Botão Enviar Superior ao Teclado -->
-        <div class="w-full p-2 flex justify-center bg-slate-100/50 border-b border-slate-300">
-            <button id="submit-btn" class="w-full max-w-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-none shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 text-lg">
+        <div class="w-full p-2 flex justify-center bg-slate-100 border-b border-slate-300">
+            <button id="submit-btn" class="w-full max-w-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-none shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 text-base">
                 <span>ENVIAR RESPOSTA</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd" />
                 </svg>
             </button>
@@ -152,7 +155,7 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const swCode = `
-                    const CACHE_NAME = 'alfabeto-v12';
+                    const CACHE_NAME = 'alfabeto-v13';
                     self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll([location.href]))));
                     self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
                 `;
@@ -199,7 +202,6 @@
         const utterancesCache = {};
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
-        // Controles Iniciais
         btnFemale.onclick = () => { selectedGender = 'female'; updateGenderUI(); preloadAllVoices(); };
         btnMale.onclick = () => { selectedGender = 'male'; updateGenderUI(); preloadAllVoices(); };
         function updateGenderUI() {
@@ -216,13 +218,13 @@
             alphabet.split('').forEach(char => {
                 const btn = document.createElement('button');
                 btn.innerText = char;
-                btn.className = "key-btn bg-white hover:bg-slate-50 text-slate-800 rounded-none text-lg sm:text-xl shadow-none border-r border-b border-slate-200 active:bg-slate-200";
+                btn.className = "key-btn bg-white hover:bg-slate-50 text-slate-800 rounded-none text-base sm:text-lg shadow-none border-r border-b border-slate-200 active:bg-slate-200";
                 btn.onclick = () => handleInput(char);
                 keyboard.appendChild(btn);
             });
             
             const backspaceBtn = document.createElement('button');
-            backspaceBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.41-6.41A2 2 0 0110.83 5H19a2 2 0 012 2v10a2 2 0 01-2 2h-8.17a2 2 0 01-1.42-.59L3 12z" /></svg>`;
+            backspaceBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.41-6.41A2 2 0 0110.83 5H19a2 2 0 012 2v10a2 2 0 01-2 2h-8.17a2 2 0 01-1.42-.59L3 12z" /></svg>`;
             backspaceBtn.className = "key-btn col-span-2 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-none border-b border-slate-200 active:bg-amber-200";
             backspaceBtn.onclick = handleBackspace;
             keyboard.appendChild(backspaceBtn);
@@ -231,31 +233,21 @@
         function preloadAllVoices() {
             const voices = synth.getVoices();
             if (voices.length === 0) return;
-
             const maleNames = ['David', 'Mark', 'Daniel', 'Guy', 'James', 'Male', 'Microsoft Mark'];
             const femaleNames = ['Samantha', 'Google US English', 'Zira', 'Microsoft Zira', 'Female', 'Karen', 'Victoria'];
-
             let enVoices = voices.filter(v => v.lang.startsWith('en'));
-            
             if (selectedGender === 'female') {
-                selectedVoice = enVoices.find(v => femaleNames.some(name => v.name.includes(name))) || 
-                               enVoices.find(v => !maleNames.some(name => v.name.includes(name))) ||
-                               enVoices[0];
+                selectedVoice = enVoices.find(v => femaleNames.some(name => v.name.includes(name))) || enVoices.find(v => !maleNames.some(name => v.name.includes(name))) || enVoices[0];
             } else {
-                selectedVoice = enVoices.find(v => maleNames.some(name => v.name.includes(name))) || 
-                               enVoices.find(v => !femaleNames.some(name => v.name.includes(name))) ||
-                               enVoices[0];
+                selectedVoice = enVoices.find(v => maleNames.some(name => v.name.includes(name))) || enVoices.find(v => !femaleNames.some(name => v.name.includes(name))) || enVoices[0];
             }
-
             alphabet.split('').forEach(char => {
                 const utter = new SpeechSynthesisUtterance(char);
                 utter.voice = selectedVoice;
                 utter.lang = 'en-US';
                 utter.rate = 0.8;
-                utter.pitch = 1.0;
                 utterancesCache[char] = utter;
             });
-
             startBtn.disabled = false;
             startBtn.innerText = "COMEÇAR";
             startBtn.className = "bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-none text-xl shadow-lg w-full transition-transform active:scale-95";
@@ -263,9 +255,7 @@
             voiceStatus.className = "text-xs text-green-600 mb-6";
         }
         
-        if (speechSynthesis.onvoiceschanged !== undefined) {
-            speechSynthesis.onvoiceschanged = preloadAllVoices;
-        }
+        if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = preloadAllVoices;
         setTimeout(preloadAllVoices, 600);
 
         function playFeedbackSound(isCorrect) {
@@ -328,19 +318,13 @@
 
         async function nextRound() {
             if (!gameActive) return;
-            
             clearInterval(timerInterval);
             feedbackIcon.innerText = "";
             currentSequence = [];
             userSequence = [];
-            
-            for(let i=0; i<letterCount; i++) {
-                currentSequence.push(alphabet[Math.floor(Math.random() * alphabet.length)]);
-            }
-
+            for(let i=0; i<letterCount; i++) currentSequence.push(alphabet[Math.floor(Math.random() * alphabet.length)]);
             updateDisplay();
             startTimer(); 
-
             for(const char of currentSequence) {
                 if (!gameActive) return;
                 await speakChar(char);
@@ -360,9 +344,7 @@
 
         function updateDisplay() {
             let display = "";
-            for(let i=0; i<letterCount; i++) {
-                display += (userSequence[i] || "_") + " ";
-            }
+            for(let i=0; i<letterCount; i++) display += (userSequence[i] || "_") + " ";
             letterReveal.innerText = display.trim();
             letterReveal.className = "letter-display text-slate-800";
         }
@@ -371,15 +353,11 @@
             totalTimeLimit = letterCount * 5000;
             timeLeft = totalTimeLimit;
             const updateRate = 50;
-            
             timerInterval = setInterval(() => {
                 timeLeft -= updateRate;
                 const percentage = (timeLeft / totalTimeLimit) * 100;
                 timerProgress.style.width = Math.max(0, percentage) + "%";
-
-                if (timeLeft <= 0) {
-                    submitAnswer(); 
-                }
+                if (timeLeft <= 0) submitAnswer(); 
             }, updateRate);
         }
 
@@ -397,19 +375,12 @@
 
         function submitAnswer() {
             if (!gameActive) return;
-            
             clearInterval(timerInterval);
             gameActive = false;
             synth.cancel(); 
-            
-            const isCorrect = userSequence.length === currentSequence.length && 
-                             userSequence.every((val, index) => val === currentSequence[index]);
-            
+            const isCorrect = userSequence.length === currentSequence.length && userSequence.every((val, index) => val === currentSequence[index]);
             playFeedbackSound(isCorrect);
-            
-            // Mostrar Resultado Correto no Display Principal
             letterReveal.innerText = currentSequence.join(" ");
-            
             if (isCorrect) {
                 letterReveal.className = "letter-display text-green-600";
                 feedbackIcon.innerText = "✅";
@@ -417,9 +388,7 @@
             } else {
                 letterReveal.className = "letter-display text-blue-600"; 
                 feedbackIcon.innerText = "❌";
-                
                 correctionArea.classList.remove('hidden');
-                
                 let attemptHTML = "";
                 for (let i = 0; i < currentSequence.length; i++) {
                     const userChar = userSequence[i] || "?";
@@ -428,22 +397,15 @@
                 }
                 userAttemptDisplay.innerHTML = attemptHTML.trim();
             }
-
             nextContainer.classList.remove('hidden');
             keyboardContainer.classList.add('hidden');
         }
 
         window.addEventListener('keydown', (e) => {
-            if (e.key === "Backspace") {
-                handleBackspace();
-                return;
-            }
+            if (e.key === "Backspace") { handleBackspace(); return; }
             if (e.key === "Enter") {
-                if (nextContainer.classList.contains('hidden')) {
-                    submitAnswer();
-                } else {
-                    nextBtn.click();
-                }
+                if (nextContainer.classList.contains('hidden')) submitAnswer();
+                else nextBtn.click();
                 return;
             }
             const key = e.key.toUpperCase();
