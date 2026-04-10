@@ -36,10 +36,12 @@
             transition: all 0.1s;
             user-select: none;
             touch-action: manipulation;
-            height: clamp(35px, 6vh, 50px);
+            height: clamp(40px, 7vh, 55px);
+            min-width: 0;
+            flex: 1;
         }
         .key-btn:active {
-            transform: scale(0.95);
+            transform: scale(0.90);
             background-color: #e2e8f0;
         }
         .gender-btn.active {
@@ -47,39 +49,43 @@
             color: white;
             border-color: #2563eb;
         }
-        /* Área de scroll para evitar que o teclado esconda conteúdo */
         .scrollable-content {
             flex: 1;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
-            padding-bottom: 20px; /* Espaço extra interno */
+            padding-bottom: 20px;
         }
-        /* Ajuste do container do teclado para não ser fixo em cima do conteúdo se houver espaço */
         footer {
             flex-shrink: 0;
+        }
+        /* Layout de Linhas do Teclado */
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            padding: 2px 4px;
+            width: 100%;
         }
     </style>
 </head>
 <body class="font-sans">
 
-    <!-- Botão Voltar (Sobreposto) -->
+    <!-- Botão Voltar -->
     <button id="back-btn" class="hidden fixed top-4 left-4 text-slate-600 hover:text-slate-900 transition-colors z-50 p-3 bg-white/90 backdrop-blur-sm rounded-none shadow-xl border border-slate-200">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
     </button>
 
-    <!-- Área de Conteúdo (Agora com Scroll interno se necessário) -->
+    <!-- Área de Conteúdo -->
     <main class="bg-white flex-1 flex flex-col w-full h-full overflow-hidden z-10">
         <div class="scrollable-content flex flex-col items-center justify-center p-6 text-center min-h-full">
             
-            <!-- Título inicial -->
             <div id="header-section" class="mb-6 shrink-0">
                 <h1 class="text-2xl sm:text-4xl font-bold text-slate-800">Alfabeto em Inglês</h1>
                 <p class="text-xs sm:text-sm text-blue-600 font-bold tracking-widest uppercase mt-2">English Training</p>
             </div>
             
-            <!-- Estado Inicial -->
             <div id="start-screen" class="w-full max-w-md shrink-0">
                 <div class="mb-6">
                     <p class="text-slate-600 mb-3 text-sm font-semibold uppercase tracking-tight">Voz do Narrador:</p>
@@ -104,7 +110,6 @@
                 </button>
             </div>
 
-            <!-- Estado de Jogo -->
             <div id="game-screen" class="hidden w-full flex flex-col items-center justify-center shrink-0">
                 <div class="mb-6 w-full max-w-2xl">
                     <div class="w-full bg-slate-100 rounded-none h-2">
@@ -114,16 +119,13 @@
                 
                 <div id="feedback-icon" class="text-5xl mb-2 h-12 flex items-center justify-center"></div>
                 
-                <!-- Display da Sequência Principal -->
                 <div id="letter-reveal" class="letter-display text-slate-800 flex items-center justify-center min-h-[100px] break-all px-4">?</div>
                 
-                <!-- Seção de Correção -->
                 <div id="correction-area" class="hidden mt-4 pt-4 border-t border-slate-100 w-full max-w-md">
                     <p class="text-xs text-slate-400 uppercase tracking-widest mb-1">Sua Resposta:</p>
                     <div id="user-attempt-display" class="text-xl sm:text-2xl font-bold tracking-widest"></div>
                 </div>
                 
-                <!-- Botão Próximo -->
                 <div id="next-action-container" class="hidden mt-6 w-full max-w-md px-4 pb-4">
                     <button id="next-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-10 rounded-none shadow-xl transition-all active:scale-95 w-full uppercase tracking-widest text-lg">
                         Próximo Desafio
@@ -133,10 +135,9 @@
         </div>
     </main>
 
-    <!-- Barra Inferior (Teclado) - Agora fixa na base da coluna Flex -->
-    <footer id="keyboard-container" class="hidden w-full bg-slate-200 shadow-[0_-10px_30px_rgba(0,0,0,0.1)] z-40 border-t border-slate-300">
-        <!-- Botão Enviar Superior ao Teclado -->
-        <div class="w-full p-2 flex justify-center bg-slate-100 border-b border-slate-300">
+    <!-- Teclado Estilo Android (QWERTY) -->
+    <footer id="keyboard-container" class="hidden w-full bg-slate-300 shadow-[0_-10px_30px_rgba(0,0,0,0.1)] z-40 border-t border-slate-400 pb-safe">
+        <div class="w-full p-2 flex justify-center bg-slate-200 border-b border-slate-300">
             <button id="submit-btn" class="w-full max-w-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-none shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 text-base">
                 <span>ENVIAR RESPOSTA</span>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -145,17 +146,17 @@
             </button>
         </div>
         
-        <div id="virtual-keyboard" class="grid grid-cols-7 gap-px max-w-none w-full mx-auto">
-            <!-- Teclas geradas via JS -->
+        <div id="virtual-keyboard" class="flex flex-col gap-1 py-2 bg-slate-300">
+            <!-- As linhas serão inseridas aqui via JS -->
         </div>
     </footer>
 
     <script>
-        // Service Worker Lite para Offline
+        // Service Worker Lite
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 const swCode = `
-                    const CACHE_NAME = 'alfabeto-v13';
+                    const CACHE_NAME = 'alfabeto-v14';
                     self.addEventListener('install', e => e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll([location.href]))));
                     self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
                 `;
@@ -165,6 +166,13 @@
         }
 
         const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        // Ordem Android/QWERTY (De cima para baixo)
+        const rows = [
+            "QWERTYUIOP".split(''),
+            "ASDFGHJKL".split(''),
+            "ZXCVBNM".split('')
+        ];
+
         let currentSequence = [];
         let userSequence = [];
         let letterCount = 1;
@@ -193,7 +201,6 @@
         const btnInc = document.getElementById('inc-qty');
         const btnFemale = document.getElementById('voice-female');
         const btnMale = document.getElementById('voice-male');
-        
         const correctionArea = document.getElementById('correction-area');
         const userAttemptDisplay = document.getElementById('user-attempt-display');
 
@@ -215,19 +222,36 @@
 
         function initKeyboard() {
             keyboard.innerHTML = '';
-            alphabet.split('').forEach(char => {
-                const btn = document.createElement('button');
-                btn.innerText = char;
-                btn.className = "key-btn bg-white hover:bg-slate-50 text-slate-800 rounded-none text-base sm:text-lg shadow-none border-r border-b border-slate-200 active:bg-slate-200";
-                btn.onclick = () => handleInput(char);
-                keyboard.appendChild(btn);
-            });
             
-            const backspaceBtn = document.createElement('button');
-            backspaceBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.41-6.41A2 2 0 0110.83 5H19a2 2 0 012 2v10a2 2 0 01-2 2h-8.17a2 2 0 01-1.42-.59L3 12z" /></svg>`;
-            backspaceBtn.className = "key-btn col-span-2 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-none border-b border-slate-200 active:bg-amber-200";
-            backspaceBtn.onclick = handleBackspace;
-            keyboard.appendChild(backspaceBtn);
+            rows.forEach((rowLetters, rowIndex) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = "keyboard-row";
+                
+                // Se for a última linha (ZXCVBNM), adicionamos espaço ou centralizamos
+                if (rowIndex === 2) {
+                    // Placeholder invisível à esquerda para balancear com o backspace se necessário
+                    // Mas vamos apenas deixar o Backspace ocupar o fim da linha
+                }
+
+                rowLetters.forEach(char => {
+                    const btn = document.createElement('button');
+                    btn.innerText = char;
+                    btn.className = "key-btn bg-white text-slate-800 rounded-md text-lg shadow-sm active:bg-slate-200 border-b-2 border-slate-400";
+                    btn.onclick = () => handleInput(char);
+                    rowDiv.appendChild(btn);
+                });
+
+                // Adiciona o Backspace no final da última linha
+                if (rowIndex === 2) {
+                    const backspaceBtn = document.createElement('button');
+                    backspaceBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.41-6.41A2 2 0 0110.83 5H19a2 2 0 012 2v10a2 2 0 01-2 2h-8.17a2 2 0 01-1.42-.59L3 12z" /></svg>`;
+                    backspaceBtn.className = "key-btn bg-slate-400 text-white rounded-md shadow-sm active:bg-slate-500 border-b-2 border-slate-600 flex-[1.5]";
+                    backspaceBtn.onclick = handleBackspace;
+                    rowDiv.appendChild(backspaceBtn);
+                }
+
+                keyboard.appendChild(rowDiv);
+            });
         }
 
         function preloadAllVoices() {
